@@ -280,10 +280,15 @@ function groupRules(group){
   const guests=Math.max(0,Number.parseInt(guestsInput?.value||'0',10)||0);
   let max=configuredMax;
   if(per100>0){
-    // O limite só aumenta quando um novo cento completo é atingido.
-    // Ex.: 1–199 convidados = 3 opções; 200–299 = 6; 300–399 = 9.
-    const completedHundreds=guests>=100?Math.floor(guests/100):1;
-    max=per100*Math.max(1,completedHundreds);
+    // Sobremesas ficam bloqueadas até o cliente informar a quantidade de convidados.
+    // Depois, o limite só aumenta quando um novo cento completo é atingido:
+    // 1–199 = 3 opções; 200–299 = 6; 300–399 = 9; e assim por diante.
+    if(guests<=0){
+      max=0;
+    }else{
+      const completedHundreds=Math.max(1,Math.floor(guests/100));
+      max=per100*completedHundreds;
+    }
   }
   return {
     min,
@@ -303,8 +308,16 @@ function updateGroupState(group,message=''){
   const status=group.querySelector('.menu-group-status');
 
   if(mode==='multiple'){
-    const atLimit=max>0&&checked.length>=max;
-    inputs.forEach(input=>{input.disabled=atLimit&&!input.checked;});
+    if(per100>0&&guests<=0){
+      // Não permite marcar sobremesas antes de informar o número de convidados.
+      inputs.forEach(input=>{
+        input.checked=false;
+        input.disabled=true;
+      });
+    }else{
+      const atLimit=max>0&&checked.length>=max;
+      inputs.forEach(input=>{input.disabled=atLimit&&!input.checked;});
+    }
   }else{
     inputs.forEach(input=>{input.disabled=false;});
   }
@@ -317,8 +330,13 @@ function updateGroupState(group,message=''){
   }
 
   if(per100>0){
-    const guestDetail=guests>0?` para ${guests} convidado(s)`:'';
-    status.textContent=`${checked.length} de até ${Math.min(max,inputs.length)} opção(ões) selecionada(s)${guestDetail}.`;
+    if(guests<=0){
+      status.textContent='Informe primeiro o número de convidados para liberar as sobremesas.';
+      status.className='menu-group-status field-help';
+      return;
+    }
+    const selectedNow=inputs.filter(input=>input.checked).length;
+    status.textContent=`${selectedNow} de até ${Math.min(max,inputs.length)} opção(ões) selecionada(s) para ${guests} convidado(s).`;
     status.className='menu-group-status field-help success';
   }else if(mode==='single'){
     status.textContent=checked.length?'1 opção selecionada.':'Escolha 1 opção.';
@@ -383,9 +401,12 @@ menuOptions.forEach(input=>input.addEventListener('change',()=>{
   const group=input.closest('.menu-choice-group');
   if(group){
     const inputs=groupInputs(group);
-    const {max,mode}=groupRules(group);
+    const {max,mode,per100,guests}=groupRules(group);
     const checked=inputs.filter(item=>item.checked);
-    if(mode==='multiple'&&max>0&&checked.length>max){
+    if(per100>0&&guests<=0){
+      input.checked=false;
+      updateGroupState(group,'Informe primeiro o número de convidados para liberar as sobremesas.');
+    }else if(mode==='multiple'&&max>0&&checked.length>max){
       input.checked=false;
       updateGroupState(group,`Você pode escolher no máximo ${max} opção(ões) nesta categoria.`);
     }else{
@@ -400,17 +421,27 @@ document.querySelector('#clear-menu-all')?.addEventListener('click',()=>{
   updateMenuSummary();
 });
 
-guestsInput?.addEventListener('input',()=>{
+function updateGuestDependentMenu(){
   menuChoiceGroups.forEach(group=>{
-    const {max,mode}=groupRules(group);
-    if(mode==='multiple'&&max>0){
-      const checked=groupInputs(group).filter(input=>input.checked);
+    const {max,mode,per100,guests}=groupRules(group);
+    const inputs=groupInputs(group);
+
+    if(per100>0&&guests<=0){
+      inputs.forEach(input=>{
+        input.checked=false;
+        input.disabled=true;
+      });
+    }else if(mode==='multiple'&&max>0){
+      const checked=inputs.filter(input=>input.checked);
       checked.slice(max).forEach(input=>{input.checked=false;});
     }
     updateGroupState(group);
   });
   updateMenuSummary();
-});
+}
+
+guestsInput?.addEventListener('input',updateGuestDependentMenu);
+guestsInput?.addEventListener('change',updateGuestDependentMenu);
 
 updatePackageState();
 updateMenuSummary();
