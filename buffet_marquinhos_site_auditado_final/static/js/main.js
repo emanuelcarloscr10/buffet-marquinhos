@@ -280,10 +280,10 @@ function groupRules(group){
   const guests=Math.max(0,Number.parseInt(guestsInput?.value||'0',10)||0);
   let max=configuredMax;
   if(per100>0){
-    // Sem número de convidados, mostramos o primeiro bloco de 100. Quando o cliente
-    // informa a quantidade, cada bloco iniciado de 100 libera mais opções.
-    const blocks=Math.max(1,Math.ceil((guests||1)/100));
-    max=per100*blocks;
+    // O limite só aumenta quando um novo cento completo é atingido.
+    // Ex.: 1–199 convidados = 3 opções; 200–299 = 6; 300–399 = 9.
+    const completedHundreds=guests>=100?Math.floor(guests/100):1;
+    max=per100*Math.max(1,completedHundreds);
   }
   return {
     min,
