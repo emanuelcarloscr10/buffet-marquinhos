@@ -276,7 +276,7 @@ function groupInputs(group){
 function groupRules(group){
   const min=Math.max(0,Number.parseInt(group.dataset.minChoices||'0',10)||0);
   const configuredMax=Math.max(0,Number.parseInt(group.dataset.maxChoices||'0',10)||0);
-  const per100=Math.max(0,Number.parseInt(group.dataset.choicesPer100||'0',10)||0);
+  const per100=Math.max(0,Number.parseInt(group.getAttribute('data-choices-per-100')||'0',10)||0);
   const guests=Math.max(0,Number.parseInt(guestsInput?.value||'0',10)||0);
   let max=configuredMax;
   if(per100>0){
