@@ -224,3 +224,15 @@ main section[id],#inicio{scroll-margin-top:100px}
 
 .admin-storage-warning{margin:0;padding:12px 18px;text-align:center;background:#fff3cd;color:#5f4600;border-bottom:1px solid #e9d596;font-size:.92rem;line-height:1.45}
 .admin-storage-warning strong{font-weight:800}
+
+/* Animação de entrada ao rolar a página (ativada por static/js/reveal.js) */
+.reveal-on .reveal{opacity:0;translate:0 28px;transition:opacity .7s cubic-bezier(.2,.7,.2,1),translate .7s cubic-bezier(.2,.7,.2,1),scale .7s cubic-bezier(.2,.7,.2,1);transition-delay:var(--reveal-delay,0ms);will-change:opacity,translate}
+.reveal-on .reveal.reveal-zoom{translate:0 18px;scale:.94}
+.reveal-on .reveal.is-visible{opacity:1;translate:0 0;scale:1}
+.hero-inner>*{animation:hero-in .9s cubic-bezier(.2,.7,.2,1) both}
+.hero-inner>:nth-child(2){animation-delay:.1s}
+.hero-inner>:nth-child(3){animation-delay:.2s}
+.hero-inner>:nth-child(4){animation-delay:.3s}
+.hero-inner>:nth-child(5){animation-delay:.4s}
+@keyframes hero-in{from{opacity:0;translate:0 22px}to{opacity:1;translate:0 0}}
+@media (prefers-reduced-motion:reduce){.reveal-on .reveal{opacity:1!important;translate:none!important;scale:none!important;transition:none!important}.hero-inner>*{animation:none!important}}

@@ -6,7 +6,7 @@
   <title>{{ site.page_title }}</title>
   <meta name="description" content="{{ site.meta_description }}">
   <link rel="icon" href="{{ url_for('static', filename='images/favicon.png') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=20261210-reveal2">
 </head>
 <body>
 <header class="header">
@@ -351,5 +351,6 @@
 <div class="modal"><button class="modal-close" aria-label="Fechar">×</button><img alt="Imagem ampliada"></div>
 <noscript><div class="noscript-warning">Ative o JavaScript para consultar datas e montar a mensagem do WhatsApp.</div></noscript>
 <script src="{{ url_for('static', filename='js/main.js') }}?v=20260830-sobremesas-bloqueio-convidados-v4"></script>
+<script src="{{ url_for('static', filename='js/reveal.js') }}?v=20261210-reveal2"></script>
 </body>
 </html>
