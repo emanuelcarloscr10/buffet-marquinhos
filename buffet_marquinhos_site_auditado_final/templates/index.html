@@ -6,7 +6,7 @@
   <title>{{ site.page_title }}</title>
   <meta name="description" content="{{ site.meta_description }}">
   <link rel="icon" href="{{ url_for('static', filename='images/favicon.png') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=20261210-reveal2">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=20261210-video3">
 </head>
 <body>
 <header class="header">
@@ -59,7 +59,12 @@
 <section class="section" id="sobre">
   <div class="container about-grid">
     <div class="about-collage">
-      {% for photo in about_images %}<img src="{{ photo }}" alt="Foto real do {{ site.brand_name }}">{% endfor %}
+      <video class="about-video" data-ambient muted loop playsinline preload="none" disablepictureinpicture
+        poster="{{ url_for('static', filename='images/churrasco-brasa-poster.webp') }}"
+        aria-label="Churrasco na brasa do {{ site.brand_name }}">
+        <source src="{{ url_for('static', filename='videos/churrasco-brasa.mp4') }}" type="video/mp4">
+      </video>
+      {% for photo in about_images[1:] %}<img src="{{ photo }}" alt="Foto real do {{ site.brand_name }}">{% endfor %}
     </div>
     <div>
       <div class="eyebrow">{{ site.story_eyebrow }}</div>
@@ -351,6 +356,6 @@
 <div class="modal"><button class="modal-close" aria-label="Fechar">×</button><img alt="Imagem ampliada"></div>
 <noscript><div class="noscript-warning">Ative o JavaScript para consultar datas e montar a mensagem do WhatsApp.</div></noscript>
 <script src="{{ url_for('static', filename='js/main.js') }}?v=20260830-sobremesas-bloqueio-convidados-v4"></script>
-<script src="{{ url_for('static', filename='js/reveal.js') }}?v=20261210-reveal2"></script>
+<script src="{{ url_for('static', filename='js/reveal.js') }}?v=20261210-video3"></script>
 </body>
 </html>

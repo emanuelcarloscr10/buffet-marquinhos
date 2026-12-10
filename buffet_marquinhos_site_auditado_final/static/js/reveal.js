@@ -3,12 +3,25 @@
 // "reduzir movimento" ativado no aparelho, tudo aparece normalmente, sem animação.
 (() => {
   const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Vídeos decorativos (sem som): só baixam e tocam quando aparecem na tela e
+  // pausam quando saem. Com "reduzir movimento" fica só a imagem parada (poster).
+  document.querySelectorAll('video[data-ambient]').forEach(video => {
+    video.muted = true;
+    if (reduceMotion) return;
+    const play = () => { const p = video.play(); if (p && p.catch) p.catch(() => {}); };
+    if (!('IntersectionObserver' in window)) { play(); return; }
+    new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) play(); else video.pause();
+    }, { threshold: 0.15 }).observe(video);
+  });
+
   if (reduceMotion || !('IntersectionObserver' in window)) return;
 
   // [contêiner, itens dentro dele, efeito]
   const groups = [
     ['.stats-grid', ':scope > .stat'],
-    ['.about-collage', ':scope > img', 'zoom'],
+    ['.about-collage', ':scope > img, :scope > video', 'zoom'],
     ['.pricing-grid', ':scope > .price-card'],
     ['.menu-layout', ':scope > .menu-card'],
     ['.gallery-grid', ':scope > .gallery-item', 'zoom'],
