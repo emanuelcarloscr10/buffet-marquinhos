@@ -12,21 +12,37 @@
     video.muted = true;
     if (reduceMotion) return;
     if (smallScreen && video.dataset.srcMobile) video.src = video.dataset.srcMobile;
+    let visible = false;
     const preload = () => {
       if (video.preload === 'auto') return;
       video.preload = 'auto';
+      video.autoplay = true;
       if (video.readyState === 0) video.load();
     };
-    const play = () => { preload(); const p = video.play(); if (p && p.catch) p.catch(() => {}); };
-    if (!('IntersectionObserver' in window)) { play(); return; }
+    const play = () => {
+      preload();
+      if (!visible || !video.paused) return;
+      const p = video.play();
+      if (p && p.catch) p.catch(() => {});
+    };
+    // O iPhone às vezes recusa o primeiro play enquanto o vídeo ainda carrega:
+    // tenta de novo assim que houver dados e a cada toque na tela.
+    ['loadedmetadata', 'loadeddata', 'canplay', 'canplaythrough'].forEach(ev => video.addEventListener(ev, play));
+    ['touchend', 'click'].forEach(ev => document.addEventListener(ev, play, { passive: true }));
+    if (!('IntersectionObserver' in window)) { visible = true; play(); return; }
     // Pré-carrega quando o vídeo está a ~1 tela de distância.
     const near = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting) { preload(); near.disconnect(); }
     }, { rootMargin: '100% 0px 100% 0px' });
     near.observe(video);
     new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) play(); else video.pause();
+      visible = entry.isIntersecting;
+      if (visible) play(); else video.pause();
     }, { threshold: 0.15 }).observe(video);
+    // Se o navegador pausar sozinho com o vídeo na tela (ex.: travou ao carregar), retoma.
+    let resumes = 0;
+    video.addEventListener('playing', () => { resumes = 0; });
+    video.addEventListener('pause', () => { if (visible && resumes++ < 5) setTimeout(play, 300); });
   });
 
   if (reduceMotion || !('IntersectionObserver' in window)) return;
