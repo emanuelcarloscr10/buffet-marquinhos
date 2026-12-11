@@ -68,6 +68,7 @@
         <label class="wide">Aviso de valores<textarea name="pricing_notice" required>{{ site.pricing_notice }}</textarea></label>
         <label class="wide">Regra das sobremesas<textarea name="dessert_notice" required>{{ site.dessert_notice }}</textarea></label>
         <label class="wide">Aviso de deslocamento<textarea name="travel_notice" required>{{ site.travel_notice }}</textarea></label>
+        <label class="wide">Aviso do Lanchinho da Madrugada (deixe em branco para esconder)<textarea name="snack_notice">{{ site.snack_notice or '' }}</textarea></label>
 
         <label>Chamada do cardápio<input name="menu_eyebrow" value="{{ site.menu_eyebrow }}" required></label>
         <label>Título do cardápio<input name="menu_title" value="{{ site.menu_title }}" required></label>

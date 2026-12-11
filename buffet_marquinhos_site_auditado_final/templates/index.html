@@ -6,7 +6,7 @@
   <title>{{ site.page_title }}</title>
   <meta name="description" content="{{ site.meta_description }}">
   <link rel="icon" href="{{ url_for('static', filename='images/favicon.png') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=20261210-video3">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=20261211-lanche">
 </head>
 <body>
 <header class="header">
@@ -99,6 +99,7 @@
     <div class="notice"><strong>Importante:</strong> {{ site.pricing_notice }}</div>
     <div class="notice dessert-notice"><strong>Sobremesas:</strong> {{ site.dessert_notice }}</div>
     <div class="notice travel-notice"><strong>Deslocamento:</strong> {{ site.travel_notice }}</div>
+    {% if site.snack_notice %}<div class="notice snack-notice"><strong>Lanchinho da Madrugada:</strong> {{ site.snack_notice }}</div>{% endif %}
   </div>
 </section>
 
@@ -356,6 +357,6 @@
 <div class="modal"><button class="modal-close" aria-label="Fechar">×</button><img alt="Imagem ampliada"></div>
 <noscript><div class="noscript-warning">Ative o JavaScript para consultar datas e montar a mensagem do WhatsApp.</div></noscript>
 <script src="{{ url_for('static', filename='js/main.js') }}?v=20260830-sobremesas-bloqueio-convidados-v4"></script>
-<script src="{{ url_for('static', filename='js/reveal.js') }}?v=20261210-video3"></script>
+<script src="{{ url_for('static', filename='js/reveal.js') }}?v=20261211-lanche"></script>
 </body>
 </html>

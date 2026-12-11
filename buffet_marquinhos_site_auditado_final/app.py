@@ -78,6 +78,11 @@ app.config.update(
 )
 db = SQLAlchemy(app)
 
+SNACK_NOTICE_DEFAULT = (
+    "Opcional, contratado à parte: batata frita + R$ 9,00 por pessoa "
+    "e mini cachorro-quente + R$ 9,00 por pessoa."
+)
+
 ACTIVE_STATUSES = {"reservado", "confirmado"}
 STATUS_LABELS = {
     "reservado": "Reservado",
@@ -138,6 +143,8 @@ class SiteContent(db.Model):
         default="São disponibilizadas 3 opções de sobremesas a cada 100 convidados.",
     )
     travel_notice = db.Column(db.Text, nullable=False)
+    # Aviso opcional do lanche da madrugada. Vazio = não aparece no site.
+    snack_notice = db.Column(db.Text, nullable=True, default=lambda: SNACK_NOTICE_DEFAULT)
 
     menu_eyebrow = db.Column(db.String(100), nullable=False)
     menu_title = db.Column(db.String(220), nullable=False)
@@ -660,10 +667,14 @@ def ensure_schema_updates() -> None:
 
     statements: list[str] = []
 
+    snack_column_added = False
     if "site_content" in tables:
         columns = {column["name"] for column in inspector.get_columns("site_content")}
         if "dessert_notice" not in columns:
             statements.append("ALTER TABLE site_content ADD COLUMN dessert_notice TEXT")
+        if "snack_notice" not in columns:
+            statements.append("ALTER TABLE site_content ADD COLUMN snack_notice TEXT")
+            snack_column_added = True
 
     if "setting" in tables:
         columns = {column["name"] for column in inspector.get_columns("setting")}
@@ -727,6 +738,13 @@ def ensure_schema_updates() -> None:
                 ),
                 {"notice": "São disponibilizadas 3 opções de sobremesas a cada 100 convidados."},
             )
+            # Só preenche o aviso do lanche quando a coluna acabou de ser criada;
+            # depois disso, se o admin apagar o texto, o aviso fica oculto.
+            if snack_column_added:
+                connection.execute(
+                    text("UPDATE site_content SET snack_notice = :notice WHERE snack_notice IS NULL"),
+                    {"notice": SNACK_NOTICE_DEFAULT},
+                )
 
 
 def _find_or_create_category(name: str, sort_order: int) -> MenuCategory:
@@ -1797,6 +1815,9 @@ def admin_save_content():
         value = request.form.get(field, "").strip()
         if value:
             setattr(site, field, value)
+    # Opcional: deixar em branco esconde o aviso do lanche no site.
+    if "snack_notice" in request.form:
+        site.snack_notice = request.form.get("snack_notice", "").strip()
     submitted_whatsapp = digits_only(request.form.get("whatsapp_number", site.whatsapp_number))
     if valid_whatsapp_number(submitted_whatsapp):
         site.whatsapp_number = submitted_whatsapp
