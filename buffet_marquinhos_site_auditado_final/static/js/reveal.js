@@ -4,13 +4,26 @@
 (() => {
   const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // Vídeos decorativos (sem som): só baixam e tocam quando aparecem na tela e
-  // pausam quando saem. Com "reduzir movimento" fica só a imagem parada (poster).
+  // Vídeos decorativos (sem som): no celular usam um arquivo menor; começam a
+  // baixar um pouco antes de aparecer, tocam quando aparecem e pausam quando saem.
+  // Com "reduzir movimento" fica só a imagem parada (poster).
+  const smallScreen = window.matchMedia && window.matchMedia('(max-width: 700px)').matches;
   document.querySelectorAll('video[data-ambient]').forEach(video => {
     video.muted = true;
     if (reduceMotion) return;
-    const play = () => { const p = video.play(); if (p && p.catch) p.catch(() => {}); };
+    if (smallScreen && video.dataset.srcMobile) video.src = video.dataset.srcMobile;
+    const preload = () => {
+      if (video.preload === 'auto') return;
+      video.preload = 'auto';
+      if (video.readyState === 0) video.load();
+    };
+    const play = () => { preload(); const p = video.play(); if (p && p.catch) p.catch(() => {}); };
     if (!('IntersectionObserver' in window)) { play(); return; }
+    // Pré-carrega quando o vídeo está a ~1 tela de distância.
+    const near = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) { preload(); near.disconnect(); }
+    }, { rootMargin: '100% 0px 100% 0px' });
+    near.observe(video);
     new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting) play(); else video.pause();
     }, { threshold: 0.15 }).observe(video);

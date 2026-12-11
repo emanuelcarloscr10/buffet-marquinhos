@@ -239,3 +239,5 @@ main section[id],#inicio{scroll-margin-top:100px}
 
 /* Vídeo do churrasco na seção "Sobre" (no lugar da foto grande do churrasco) */
 .about-collage .about-video{display:block;width:100%;height:100%;object-fit:cover;border-radius:18px;grid-row:1/3;background:#111}
+/* No vídeo, só o fade (sem zoom), para não pesar enquanto ele toca no celular */
+.reveal-on .about-video.reveal.reveal-zoom{scale:1}
